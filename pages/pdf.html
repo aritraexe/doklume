@@ -1,0 +1,63 @@
+<section id="pdf" class="tool category" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1 id="page-pdf-heading">PDF tools</h1>
+  <p class="lead">Merge, split, compress, convert, organize, watermark and more.</p>
+  <div class="grid">
+    <a class="card" href="#merge"><div class="i">🧩</div><h3>Merge PDF</h3><p>Combine several PDFs into one, in the order you choose.</p></a>
+    <a class="card" href="#split"><div class="i">✂️</div><h3>Split PDF</h3><p>Extract page ranges or break a PDF into single pages.</p></a>
+    <a class="card" href="#compress"><div class="i">🗜️</div><h3>Compress PDF</h3><p>Reduce file size with light, balanced or maximum compression.</p></a>
+  </div>
+  <div class="gl">Convert &amp; create</div>
+  <div class="grid" data-card-group="docs"></div>
+</section>
+<section id="merge" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Merge PDF</h1><p class="lead">Add two or more PDFs, arrange the order, and combine them.</p>
+  <div class="panel">
+    <div class="drop" data-t="merge"><b>Click to choose PDFs</b> or drag them here</div>
+    <input type="file" accept="application/pdf,.pdf" multiple hidden data-t="merge">
+    <div class="list" id="mlist"></div>
+    <button class="p" id="mgo" disabled>Merge PDFs</button>
+    <div class="bar" id="mbar"><i></i></div><div class="st" id="mst"></div>
+  </div>
+</section>
+
+<section id="split" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Split PDF</h1><p class="lead">Pull out the pages you need or separate every page.</p>
+  <div class="panel">
+    <div class="drop" data-t="split"><b>Click to choose a PDF</b> or drag it here</div>
+    <input type="file" accept="application/pdf,.pdf" hidden data-t="split">
+    <div class="list" id="slist"></div>
+    <div class="opt">
+      <select id="smode">
+        <option value="one">Extract ranges into one PDF</option>
+        <option value="multi">Each range as its own PDF (ZIP)</option>
+        <option value="each">Every page as its own PDF (ZIP)</option>
+      </select>
+      <input type="text" id="sranges" placeholder="Pages, e.g. 1-3, 5, 8-">
+    </div>
+    <p class="hint" id="shint">Use commas for several ranges. An open end such as “8-” means up to the last page.</p>
+    <br><button class="p" id="sgo" disabled>Split PDF</button>
+    <div class="bar" id="sbar"><i></i></div><div class="st" id="sst"></div>
+  </div>
+</section>
+
+<section id="compress" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Compress PDF</h1><p class="lead">Make a PDF smaller for email and uploads.</p>
+  <div class="panel">
+    <div class="drop" data-t="compress"><b>Click to choose a PDF</b> or drag it here</div>
+    <input type="file" accept="application/pdf,.pdf" hidden data-t="compress">
+    <div class="list" id="clist"></div>
+    <div style="margin-top:16px">
+      <div class="slh"><span>Minimum</span><b id="clab">Medium</b><span>Maximum</span></div>
+      <input type="range" id="clevel" min="0" max="10" step="1" value="5" aria-label="Compression level">
+      <p class="hint" id="cdesc"></p>
+    </div>
+    <div class="stats" id="cstats" hidden><div><small>Before</small><b id="cb">–</b></div><div><small>After</small><b id="ca">–</b></div><div><small>Saved</small><b id="cs">–</b></div></div>
+    <div class="vis" id="cvis" hidden><i></i></div>
+    <button class="p" id="cgo" disabled>Download compressed PDF</button>
+    <div class="bar" id="cbar"><i></i></div><div class="st" id="cst"></div>
+  </div>
+</section>

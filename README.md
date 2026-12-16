@@ -9,11 +9,20 @@ Free, private file tools that run entirely in the browser. No uploads, no accoun
 
 ## Deploy on GitHub Pages
 
-1. Create a repository and upload `index.html` and this README.
+1. Create a repository and upload the complete site, including `index.html`, `css/`, `js/`, `favicon.png`, and the `assests/` directory.
 2. Open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
 3. Your site appears at `https://<username>.github.io/<repository>/`.
 
-No build step is needed. It is a single static file.
+No build step is needed. Keep the directory structure intact when deploying so the linked stylesheets, scripts, favicon, and assets resolve correctly.
+For local previews, serve the repository through HTTP instead of opening `index.html` directly; browsers block the category-fragment requests from `file://` URLs.
+
+## Source layout
+
+- `index.html` contains the shared shell, navigation, and footer.
+- `pages/home.html`, `pages/pdf.html`, `pages/images.html`, `pages/audio-video.html`, `pages/utilities.html`, `pages/privacy.html`, and `pages/terms.html` keep the corresponding view markup separate. `js/page-loader.js` loads these fragments into the existing hash-routed single-page app before the tool runtime starts.
+- `css/base.css`, `css/components.css`, and `css/theme.css` contain the styles, linked in cascade order.
+- `js/theme-init.js` applies the saved theme before rendering; `js/theme-toggle.js` handles theme changes.
+- `js/app.js` contains the shared tool runtime and interactions. Tool handlers share helpers and state, so they remain in one ordered runtime to avoid changing behavior.
 
 ## Notes
 

@@ -1,0 +1,65 @@
+<section id="utilities" class="tool category" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1 id="page-utilities-heading">Utilities</h1>
+  <p class="lead">QR codes, unit conversion, text tools and passwords.</p>
+  <div class="grid">
+    <a class="card" href="#qr"><div class="i">🔳</div><h3>QR code generator</h3><p>Turn links or text into a downloadable QR code.</p></a>
+    <a class="card" href="#units"><div class="i">📏</div><h3>Unit converter</h3><p>Length, weight, temperature, volume, speed, area and data.</p></a>
+    <a class="card" href="#text"><div class="i">✍️</div><h3>Text tools</h3><p>Word counter, case converter and line cleanup.</p></a>
+    <a class="card" href="#password"><div class="i">🔑</div><h3>Password generator</h3><p>Strong random passwords, created on your device.</p></a>
+  </div>
+</section>
+<section id="qr" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>QR code generator</h1><p class="lead">Turn any link or text into a QR code you can download.</p>
+  <div class="panel">
+    <textarea id="qtxt" rows="3" placeholder="https://example.com"></textarea>
+    <div class="opt">
+      <label>Error correction <select id="qec"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select></label>
+      <label>Download size <select id="qsz"><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select></label>
+    </div>
+    <canvas id="qcv" hidden></canvas>
+    <button class="p" id="qgo" disabled>Download PNG</button><div class="st" id="qst"></div>
+  </div>
+</section>
+
+<section id="units" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Unit converter</h1><p class="lead">Convert between common units instantly.</p>
+  <div class="panel">
+    <div class="opt"><select id="ucat"></select></div>
+    <div class="opt"><input type="text" id="uval" value="1" inputmode="decimal" aria-label="Value"><select id="ufrom"></select><button id="uswap" title="Swap units">⇄</button><select id="uto"></select></div>
+    <div class="stats" style="grid-template-columns:1fr"><div><small id="ulab">Result</small><b id="ures">–</b></div></div>
+    <div class="st" id="ust"></div>
+  </div>
+</section>
+
+<section id="text" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Text tools</h1><p class="lead">Count words, change case and tidy up lines.</p>
+  <div class="panel">
+    <textarea id="ttxt" rows="9" placeholder="Type or paste your text here…"></textarea>
+    <div class="stats" id="tstats" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))"></div>
+    <div class="chips" id="tbtns">
+      <button data-f="upper">UPPERCASE</button><button data-f="lower">lowercase</button><button data-f="title">Title Case</button><button data-f="sentence">Sentence case</button>
+      <button data-f="clean">Remove extra spaces</button><button data-f="sort">Sort lines A–Z</button><button data-f="unique">Remove duplicate lines</button><button data-f="copy">Copy</button><button data-f="clear">Clear</button>
+    </div>
+    <div class="st" id="tst"></div>
+  </div>
+</section>
+
+<section id="password" class="tool" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Password generator</h1><p class="lead">Random passwords made on your device and never sent anywhere.</p>
+  <div class="panel">
+    <input type="text" id="pout" class="pw" readonly aria-label="Generated password">
+    <p class="hint" id="pstr"></p>
+    <div class="slh" style="margin-top:14px"><span>Length</span><b id="plenv">16</b></div>
+    <input type="range" id="plen" min="8" max="64" value="16">
+    <div class="opt">
+      <label><input type="checkbox" id="pl" checked> a–z</label><label><input type="checkbox" id="pu" checked> A–Z</label><label><input type="checkbox" id="pd" checked> 0–9</label><label><input type="checkbox" id="ps" checked> Symbols</label>
+    </div>
+    <button class="p" id="pgo">Generate new</button> <button id="pcp">Copy</button>
+    <div class="st" id="wst"></div>
+  </div>
+</section>
