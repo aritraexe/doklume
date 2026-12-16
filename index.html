@@ -112,6 +112,9 @@ textarea.mono{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
 :root{--e:cubic-bezier(.2,.8,.2,1);--glass:rgba(10,14,28,.5);--line:rgba(255,255,255,.09);--ac3:var(--brand-violet)}
 html{scroll-behavior:smooth}
 body{background:var(--bg);position:relative;isolation:isolate;font-size:clamp(15px,.25vw + 14.4px,17px);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+.mark{-webkit-user-drag:none;user-drag:none}
 body>.w{padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
 *{scrollbar-width:thin;scrollbar-color:#2a3350 transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3350;border-radius:9px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
@@ -1367,6 +1370,10 @@ $$(id,'dl').onclick=()=>save('screen-recording.'+vext(out),out,id)}
 {const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,top=$('#top'),sheet=$('#sheet'),menu=$('.menu'),sp=$('.sp'),tabs=$('.tabs');
 const N={pdf:3+DOCT.length,images:IMGT.length,av:AVT.length,utilities:4},total=N.pdf+N.images+N.av+N.utilities;
 document.querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]);$('#q').placeholder='Search '+total+' tools…';
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable="true"],a[download],audio[controls],video[controls]'))e.preventDefault()});
+document.addEventListener('copy',e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest('.mark'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&['s','p'].includes(e.key.toLowerCase())&&!document.activeElement.closest('input,textarea,select,[contenteditable="true"]'))e.preventDefault()});
 document.querySelectorAll('.split span').forEach((s,i)=>s.style.setProperty('--i',i));
 let scrollFrame=0;
 const onS=()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;top.classList.toggle('sc',scrollY>16);const m=document.documentElement.scrollHeight-innerHeight;sp.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')'})};addEventListener('scroll',onS,{passive:true});onS();
