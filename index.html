@@ -8,6 +8,8 @@
 <title>Doklume - Tool Your Files Deserve!</title>
 <meta name="description" content="Free, private file tools: PDF, image, audio, video and utilities. Everything runs in your browser.">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -194,8 +196,8 @@ a.card:hover::after{opacity:1;transform:none}
 .card h3{margin:14px 0 4px;font-size:1.05rem;letter-spacing:-.02em}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--e),transform .8s var(--e);transition-delay:var(--d,0ms)}.rv.in{opacity:1;transform:none}
 /* pages */
-.enter{animation:enter .6s var(--e)}
-@keyframes enter{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.enter{animation:enter .35s var(--e)}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .back{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--mu);transition:.25s}.back:hover{color:var(--tx);background:rgba(255,255,255,.08)}
 .tool h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.045em;margin:22px 0 10px;background:linear-gradient(180deg,#fff,#a5b4d4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tool .lead{font-size:clamp(1rem,1.5vw,1.15rem)}
@@ -474,29 +476,70 @@ button:focus-visible,a:focus-visible,.tile:focus-visible{outline-color:rgba(116,
 </div>
 <footer><div class="w"><b>Doklume</b> · <a class="by" href="https://www.x3non.xyz" target="_blank" rel="noopener noreferrer">Crafted By Xenon ↗</a><p>Every file is processed on your device and never uploaded. No accounts, no ads, no tracking.</p></div></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const libraries={
+  pdfLib:{src:'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',ready:()=>!!window.PDFLib},
+  pdfjsLib:{src:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',ready:()=>!!window.pdfjsLib,init:()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}},
+  jszip:{src:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',ready:()=>!!window.JSZip},
+  qrcode:{src:'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',ready:()=>!!window.qrcode},
+  mammoth:{src:'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',ready:()=>!!window.mammoth},
+  marked:{src:'https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js',ready:()=>!!window.marked},
+  turndown:{src:'https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js',ready:()=>!!window.TurndownService},
+  xlsx:{src:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',ready:()=>!!window.XLSX},
+  jsyaml:{src:'https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js',ready:()=>!!window.jsyaml},
+  lamejs:{src:'https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js',ready:()=>!!window.lamejs}
+};
+const libraryLoads=new Map();
+function loadLibrary(name){
+  const lib=libraries[name];
+  if(lib.ready()){lib.init&&lib.init();return Promise.resolve()}
+  if(libraryLoads.has(name))return libraryLoads.get(name);
+  const promise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=lib.src;
+    script.async=true;
+    script.onload=()=>{if(!lib.ready()){script.remove();reject(new Error('The required library did not initialize.'));return}lib.init&&lib.init();resolve()};
+    script.onerror=()=>{script.remove();reject(new Error('Could not load the required library. Check your connection and try again.'))};
+    document.head.appendChild(script);
+  });
+  libraryLoads.set(name,promise);
+  promise.catch(()=>libraryLoads.delete(name));
+  return promise;
+}
+const routeLibraries={
+  merge:['pdfLib'],split:['pdfLib','jszip'],compress:['pdfLib','pdfjsLib'],
+  'img-tojpg':['jszip'],'img-fromjpg':['jszip'],qr:['qrcode'],
+  'doc-pdf2img':['pdfjsLib','jszip'],'doc-img2pdf':['pdfLib'],'doc-organize':['pdfjsLib','pdfLib'],
+  'doc-pagenum':['pdfLib'],'doc-pdfwm':['pdfLib'],'doc-pdf2txt':['pdfjsLib'],
+  'doc-word':['mammoth','turndown'],'doc-md':['marked','turndown'],'doc-txt2pdf':['pdfLib'],
+  'doc-sheet':['xlsx'],'doc-json':['jsyaml'],
+  'av-convert':['lamejs'],'av-extract':['lamejs'],'av-trim':['lamejs'],
+  'av-merge':['lamejs'],'av-fx':['lamejs'],'av-rec':['lamejs']
+};
 
 // routing
 function route(){
   const h=(location.hash||'#home').slice(1);
   const e0=document.getElementById(h),id=e0&&e0.classList.contains('tool')?h:'home';
-  document.querySelectorAll('main,.tool').forEach(e=>e.hidden=e.id!==id);{const cur=document.getElementById(id);cur.classList.remove('enter');void cur.offsetWidth;cur.classList.add('enter')}window.__sheet&&window.__sheet(false);
+  document.querySelectorAll('main,.tool').forEach(e=>e.hidden=e.id!==id);const cur=document.getElementById(id);cur.classList.remove('enter');requestAnimationFrame(()=>{if(!cur.hidden)cur.classList.add('enter')});window.__sheet&&window.__sheet(false);
+  const deps=routeLibraries[id];
+  if(deps){
+    const panel=cur.querySelector('.panel')||cur,message=cur.querySelector('.st');
+    panel.inert=true;panel.setAttribute('aria-busy','true');
+    if(message){message.className='st';message.textContent='Preparing tool…'}
+    Promise.all(deps.map(loadLibrary)).then(()=>{
+      panel.inert=false;panel.removeAttribute('aria-busy');
+      if(message&&message.textContent==='Preparing tool…')message.textContent='';
+      cur.dispatchEvent(new Event('toolready'));
+    }).catch(error=>{
+      panel.inert=false;panel.removeAttribute('aria-busy');
+      if(message){message.textContent=error.message;message.className='st er'}
+    });
+  }
   const par={merge:'pdf',split:'pdf',compress:'pdf',qr:'utilities',units:'utilities',text:'utilities',password:'utilities'},act=par[h]||(e0&&e0.dataset.cat)||h;
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+act));
   document.querySelectorAll('.card.soon').forEach(c=>c.classList.toggle('hl',h==='images'&&/Image tools/.test(c.textContent)));
@@ -1108,7 +1151,7 @@ $$(id,'cp').onclick=()=>copy($$(id,'o').value,id)}
 mk(id,`<div class="opt"><label>Direction <select id="${id}-d"><option value="m">Markdown → HTML</option><option value="h">HTML → Markdown</option></select></label></div><div class="cols">${TA(id,'i',12,'Type or paste here')}${TA(id,'o',12,'Result',1)}</div><div class="prev" id="${id}-pv"></div><div class="opt" style="margin-top:12px"><button class="p" id="${id}-go">Download</button><button id="${id}-cp">Copy result</button></div>`,{cat:'pdf',nodz:true});
 $$(id,'i').value='# Hello\n\nWrite **Markdown** here and see the result.\n\n- Item one\n- Item two\n';
 const run=()=>{const m=$$(id,'d').value==='m',v=$$(id,'i').value;try{const h=m?marked.parse(v,{mangle:false,headerIds:false}):v;$$(id,'o').value=m?h:new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'}).turndown(v);$$(id,'pv').innerHTML=clean(h);status(id,'')}catch(e){status(id,e.message,'er')}};
-$$(id,'i').oninput=run;$$(id,'d').onchange=()=>{const o=$$(id,'o').value;$$(id,'i').value=o||$$(id,'i').value;run()};run();
+$$(id,'i').oninput=run;$$(id,'d').onchange=()=>{const o=$$(id,'o').value;$$(id,'i').value=o||$$(id,'i').value;run()};$('#'+id).addEventListener('toolready',run);
 $$(id,'go').onclick=()=>{const m=$$(id,'d').value==='m';dlText(id,$$(id,'o').value,m?'document.html':'document.md',m?'text/html':'text/markdown')};$$(id,'cp').onclick=()=>copy($$(id,'o').value,id)}
 
 // 9. Text to PDF
@@ -1326,14 +1369,16 @@ $$(id,'dl').onclick=()=>save('screen-recording.'+vext(out),out,id)}
 const N={pdf:3+DOCT.length,images:IMGT.length,av:AVT.length,utilities:4},total=N.pdf+N.images+N.av+N.utilities;
 document.querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]);$('#q').placeholder='Search '+total+' tools…';
 document.querySelectorAll('.split span').forEach((s,i)=>s.style.setProperty('--i',i));
-const onS=()=>{top.classList.toggle('sc',scrollY>16);const m=document.documentElement.scrollHeight-innerHeight;sp.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')'};addEventListener('scroll',onS,{passive:true});onS();
+let scrollFrame=0;
+const onS=()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;top.classList.toggle('sc',scrollY>16);const m=document.documentElement.scrollHeight-innerHeight;sp.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')'})};addEventListener('scroll',onS,{passive:true});onS();
 window.__sheet=o=>{sheet.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};menu.onclick=()=>window.__sheet(!sheet.classList.contains('open'));
 const ind=document.createElement('span');ind.className='ind';tabs.prepend(ind);
 const mvI=a=>{if(!a){ind.style.opacity=0;return}ind.style.opacity=1;ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)'};
 tabs.addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a)mvI(a)});tabs.addEventListener('pointerleave',()=>mvI(tabs.querySelector('a.on')));
 window.__ind=()=>mvI(tabs.querySelector('a.on'));addEventListener('resize',window.__ind);window.__ind();
-document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card,.tile');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}
-  if(RM)return;const b=e.target.closest&&e.target.closest('button.p');if(b&&!b.disabled){const r=b.getBoundingClientRect();b.style.transform='translate('+(e.clientX-r.left-r.width/2)*.1+'px,'+(e.clientY-r.top-r.height/2)*.18+'px)'}});
+let pointerFrame=0,pointerEvent;
+document.addEventListener('pointermove',e=>{pointerEvent=e;if(pointerFrame)return;pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;const ev=pointerEvent,c=ev.target.closest&&ev.target.closest('.card,.tile');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',ev.clientX-r.left+'px');c.style.setProperty('--my',ev.clientY-r.top+'px')}
+  if(RM)return;const b=ev.target.closest&&ev.target.closest('button.p');if(b&&!b.disabled){const r=b.getBoundingClientRect();b.style.transform='translate('+(ev.clientX-r.left-r.width/2)*.1+'px,'+(ev.clientY-r.top-r.height/2)*.18+'px)'}})});
 document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('button.p');if(b)b.style.transform=''});
 if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.classList.remove('rv','in'),1100+(parseInt(t.style.getPropertyValue('--d'))||0))}}),{threshold:.06,rootMargin:'0px 0px -5% 0px'});
   document.querySelectorAll('#home h2,#home .gl,#home .tile,#home .card').forEach(el=>{const i=Math.min([...el.parentElement.children].indexOf(el),8);el.classList.add('rv');el.style.setProperty('--d',i*50+'ms');io.observe(el)})}
@@ -1342,8 +1387,9 @@ const filt=()=>{const v=q.value.trim().toLowerCase();let any=0;document.querySel
   document.querySelectorAll('#home .grid').forEach(g=>g.hidden=!g.querySelector('a.card:not([hidden])'));document.querySelectorAll('#home .gl').forEach(l=>l.hidden=!!(l.nextElementSibling&&l.nextElementSibling.hidden));
   const k=[...H.children];k.forEach((el,i)=>{if(el.tagName!=='H2')return;let vis=0;for(let j=i+1;j<k.length&&k[j].tagName!=='H2';j++)if(k[j].querySelector&&k[j].querySelector('a.card:not([hidden])'))vis=1;el.hidden=!!v&&!vis});
   $('.bento').hidden=!!v;none.hidden=!v||!!any};
-q.addEventListener('input',filt);
-addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!H.hidden){e.preventDefault();q.focus()}if(e.key==='Escape'&&document.activeElement===q){q.value='';filt();q.blur()}});
+let filterFrame=0;
+q.addEventListener('input',()=>{if(filterFrame)return;filterFrame=requestAnimationFrame(()=>{filterFrame=0;filt()})});
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!H.hidden){e.preventDefault();q.focus()}if(e.key==='Escape'&&document.activeElement===q){q.value='';cancelAnimationFrame(filterFrame);filterFrame=0;filt();q.blur()}});
 
 }
 
