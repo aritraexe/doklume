@@ -59,7 +59,7 @@
 }
 :root[data-theme="light"] *{scrollbar-color:#aab5d0 transparent}
 :root[data-theme="light"] ::-webkit-scrollbar-thumb{background:#aab5d0}
-:root[data-theme="light"] footer::after{-webkit-text-stroke-color:rgba(36,45,74,.07)}
+:root[data-theme="light"] footer::after{-webkit-text-stroke-color:rgba(36,45,74,.1)}
 body{background:var(--page-bg);background-attachment:fixed}
 .top .pill-nav,.top.sc .pill-nav{background:var(--nav-bg);border-color:var(--surface-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 40px -14px rgba(36,54,104,.2)}
 .search,.chip,.tile,.card,.panel{background:var(--surface-tint);border-color:var(--surface-border);box-shadow:var(--surface-shadow),inset 0 1px 0 rgba(255,255,255,.3)}
