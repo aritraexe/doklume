@@ -323,8 +323,11 @@ button.p{background:linear-gradient(110deg,var(--brand-cyan),var(--brand-blue) 2
 button.p:hover:not(:disabled){filter:saturate(1.12) brightness(1.06);box-shadow:0 14px 34px -8px rgba(40,105,233,.46),inset 0 1px 0 rgba(255,255,255,.6)}
 .chip b{background:linear-gradient(135deg,rgba(21,199,212,.2),rgba(116,72,223,.2),rgba(223,75,155,.16),rgba(250,109,112,.14))}
 button:focus-visible,a:focus-visible,.tile:focus-visible{outline-color:rgba(116,72,223,.65)}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:260ms;animation-timing-function:ease-in-out}
+::view-transition-old(root){z-index:1;animation-name:theme-crossfade-out}
+::view-transition-new(root){z-index:2;animation-name:theme-crossfade-in}
+@keyframes theme-crossfade-out{to{opacity:0}}
+@keyframes theme-crossfade-in{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -1347,12 +1350,13 @@ const get=()=>root.getAttribute('data-theme')==='light'?'light':'dark';
 const sync=()=>{const t=get();btn.setAttribute('aria-checked',t==='dark');btn.title=t==='dark'?'Switch to light mode':'Switch to dark mode';if(meta)meta.content=BG[t]};
 const apply=(t,save)=>{root.setAttribute('data-theme',t);if(save)try{localStorage.setItem('ff-theme',t)}catch(_){}sync()};
 sync();
-btn.addEventListener('click',()=>{if(busy)return;const next=get()==='dark'?'light':'dark',r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+2,ease='cubic-bezier(.65,0,.2,1)',clip=[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`];
+btn.addEventListener('click',()=>{if(busy)return;const next=get()==='dark'?'light':'dark';
   if(RM){apply(next,true);return}busy=true;
   if(document.startViewTransition){const vt=document.startViewTransition(()=>apply(next,true));
-    vt.ready.then(()=>root.animate({clipPath:clip},{duration:950,easing:ease,pseudoElement:'::view-transition-new(root)'})).catch(()=>{});vt.finished.catch(()=>{}).finally(()=>{busy=false})}
-  else{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:'+BG[next]+';clip-path:'+clip[0];document.body.appendChild(o);
-    const a=o.animate({clipPath:clip},{duration:800,easing:ease,fill:'forwards'});a.onfinish=()=>{apply(next,true);const f=o.animate({opacity:[1,0]},{duration:280});f.onfinish=()=>{o.remove();busy=false}}}});
+    vt.finished.catch(()=>{}).finally(()=>{busy=false})}
+  else if(root.animate){const out=root.animate({opacity:[1,0]},{duration:140,easing:'ease-in',fill:'forwards'});
+    out.onfinish=()=>{apply(next,true);const incoming=root.animate({opacity:[0,1]},{duration:180,easing:'ease-out'});incoming.onfinish=()=>{out.cancel();busy=false}}}
+  else{apply(next,true);busy=false}});
 let stored;try{stored=localStorage.getItem('ff-theme')}catch(_){}
 if((stored!=='light'&&stored!=='dark')&&matchMedia){const mq=matchMedia('(prefers-color-scheme: light)'),update=e=>{let s;try{s=localStorage.getItem('ff-theme')}catch(_){}if(s!=='light'&&s!=='dark')apply(e.matches?'light':'dark',false)};(mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(update)}}}
 
