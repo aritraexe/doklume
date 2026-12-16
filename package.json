@@ -1,0 +1,23 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "Free, private file tools that run entirely in the browser. No uploads, no accounts, no tracking.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aritraexe/doklume.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/aritraexe/doklume/issues"
+  },
+  "homepage": "https://github.com/aritraexe/doklume#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
+}
