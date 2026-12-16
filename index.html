@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080b17">
-<script>(function(){var t;try{t=localStorage.getItem('ff-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f8fbff':'#080b17'})();</script>
+<meta name="theme-color" content="#f8fbff">
+<script>(function(){var t;try{t=localStorage.getItem('ff-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f8fbff':'#080b17'})();</script>
 <title>Doklume - Tool Your Files Deserve!</title>
 <meta name="description" content="Free, private file tools: PDF, image, audio, video and utilities. Everything runs in your browser.">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -1345,6 +1345,8 @@ const filt=()=>{const v=q.value.trim().toLowerCase();let any=0;document.querySel
 q.addEventListener('input',filt);
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!H.hidden){e.preventDefault();q.focus()}if(e.key==='Escape'&&document.activeElement===q){q.value='';filt();q.blur()}});
 
+}
+
 {const root=document.documentElement,btn=$('#tg'),meta=document.querySelector('meta[name=theme-color]'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,BG={dark:'#080b17',light:'#f8fbff'};let busy=false;
 const get=()=>root.getAttribute('data-theme')==='light'?'light':'dark';
 const sync=()=>{const t=get();btn.setAttribute('aria-checked',t==='dark');btn.title=t==='dark'?'Switch to light mode':'Switch to dark mode';if(meta)meta.content=BG[t]};
@@ -1357,9 +1359,7 @@ btn.addEventListener('click',()=>{if(busy)return;const next=get()==='dark'?'ligh
   else if(root.animate){const out=root.animate({opacity:[1,0]},{duration:140,easing:'ease-in',fill:'forwards'});
     out.onfinish=()=>{apply(next,true);const incoming=root.animate({opacity:[0,1]},{duration:180,easing:'ease-out'});incoming.onfinish=()=>{out.cancel();busy=false}}}
   else{apply(next,true);busy=false}});
-let stored;try{stored=localStorage.getItem('ff-theme')}catch(_){}
-if((stored!=='light'&&stored!=='dark')&&matchMedia){const mq=matchMedia('(prefers-color-scheme: light)'),update=e=>{let s;try{s=localStorage.getItem('ff-theme')}catch(_){}if(s!=='light'&&s!=='dark')apply(e.matches?'light':'dark',false)};(mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(update)}}}
-
+}
 })();
 </script>
 </body>
