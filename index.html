@@ -223,6 +223,11 @@ button:focus-visible,a:focus-visible,.tile:focus-visible{outline:2px solid rgba(
 footer{position:relative;overflow:hidden;margin-top:96px;padding:40px 0 clamp(90px,16vw,220px);border-top:1px solid var(--line)}
 footer::after{content:"Doklume";position:absolute;left:50%;bottom:-.24em;transform:translateX(-50%);font:800 clamp(80px,19vw,270px)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);pointer-events:none;white-space:nowrap}
 footer .by{transition:color .25s,border-color .25s}
+.foot-row{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
+footer .foot-links{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+footer .foot-links a{margin:0;color:var(--mu);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none}
+footer .foot-links a:hover{color:var(--ac)}
+@media(max-width:600px){.foot-row{flex-direction:column;gap:24px}footer .foot-links{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.rv,.split span,.sub,.search,.pill{opacity:1;transform:none;filter:none}}
 
 /* theme toggle */
@@ -352,7 +357,7 @@ button:focus-visible,a:focus-visible,.tile:focus-visible{outline-color:rgba(116,
     <a class="card" href="#merge"><div class="i">🧩</div><h3>Merge PDF</h3><p>Combine several PDFs into one, in the order you choose.</p></a>
     <a class="card" href="#split"><div class="i">✂️</div><h3>Split PDF</h3><p>Extract page ranges or break a PDF into single pages.</p></a>
     <a class="card" href="#compress"><div class="i">🗜️</div><h3>Compress PDF</h3><p>Reduce file size with light, balanced or maximum compression.</p></a>
-  </div>
+</div>
   <div class="gl">Convert &amp; create</div>
   <div class="grid" id="doccards"></div>
   <h2 id="cat-utilities">Utilities</h2>
@@ -475,8 +480,52 @@ button:focus-visible,a:focus-visible,.tile:focus-visible{outline-color:rgba(116,
   </div>
 </section>
 
-</div>
-<footer><div class="w"><b>Doklume</b> · <a class="by" href="https://www.x3non.xyz" target="_blank" rel="noopener noreferrer">Crafted By Xenon ↗</a><p>Every file is processed on your device and never uploaded. No accounts, no ads, no tracking.</p></div></footer>
+<section id="privacy" class="tool legal" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Privacy Policy</h1>
+  <p class="lead">How Doklume handles files, preferences, browser permissions, and requests to services that help deliver the site.</p>
+  <div class="panel">
+    <p><strong>Last updated:</strong> December 16, 2026</p>
+    <h2>Files and text you use with tools</h2>
+    <p>Doklume's PDF, image, audio, video, and utility tools are designed to process the files or text you provide in your browser. The app does not upload those files or tool inputs to a Doklume processing server. Processing results and previews are handled in the page; a result is downloaded to your device when you choose a download action. Closing or refreshing the page may discard work that you have not downloaded.</p>
+    <h2>Local preference</h2>
+    <p>The app stores your light or dark theme choice in your browser's local storage under <code>ff-theme</code>. It does not create an account or use that setting to identify you. You can remove it through your browser's site-data settings.</p>
+    <h2>Fonts, libraries, and hosting</h2>
+    <p>The page requests fonts from Google Fonts. Some tools load their required libraries only when opened, from cdnjs or jsDelivr. Those services and the website's hosting provider receive ordinary connection data when your browser makes a request, such as your IP address, requested resource, and browser-provided request headers. Their handling and retention of that data are governed by their own policies. The app does not send your selected files to these services.</p>
+    <h2>Microphone and screen capture</h2>
+    <p>Audio recording and screen recording features request microphone or screen-capture access only when you start the relevant feature. Your browser controls the permission prompt. Captured media is processed in the page and is not uploaded by Doklume.</p>
+    <h2>Cookies, analytics, and advertising</h2>
+    <p>The app's code does not provide accounts, advertising, analytics, or tracking cookies. Your hosting provider, browser, or third-party font and library services may use their own technologies or logs as described by their policies.</p>
+    <h2>Contact and changes</h2>
+    <p>Doklume has no account system or contact form. This page will describe material changes to the app's data handling. For questions, use the Crafted By Xenon link in the footer.</p>
+  </div>
+</section>
+
+<section id="terms" class="tool legal" hidden>
+  <a class="back" href="#home">← All tools</a>
+  <h1>Terms &amp; Conditions</h1>
+  <p class="lead">Terms for using Doklume's browser-based file tools and downloadable results.</p>
+  <div class="panel">
+    <p><strong>Last updated:</strong> December 16, 2026</p>
+    <h2>Using Doklume</h2>
+    <p>Doklume provides PDF, image, audio, video, QR-code, unit-conversion, text, and password-generation tools that run in your browser. By using the site, you agree to use it lawfully and not to infringe another person's rights or interfere with the site or its services.</p>
+    <h2>Your files and rights</h2>
+    <p>You keep the rights you already have in files and text you provide. You are responsible for having permission to use them and for checking that your use and any resulting output comply with applicable law and third-party rights. Doklume does not claim ownership of your input or generated output.</p>
+    <h2>Processing and downloads</h2>
+    <p>Tools process inputs in the browser; generated files are saved only when you choose a download action. Keep your own copy of important originals and check the result before relying on it. Closing or refreshing the page can remove unsaved work.</p>
+    <h2>Accuracy and availability</h2>
+    <p>Results depend on your browser, input files, and the format support of the relevant browser APIs and libraries. Doklume does not guarantee that every file will be supported, that every conversion will be exact, or that the site will always be available. Review results before using or sharing them; the tools are not a substitute for professional review where accuracy is critical.</p>
+    <h2>Third-party services and components</h2>
+    <p>The site loads fonts from Google Fonts and some tool libraries from cdnjs or jsDelivr. Those services and open-source components are subject to their own terms, licenses, and privacy policies. Doklume does not control their availability or policies.</p>
+    <h2>Site materials</h2>
+    <p>The Doklume name, logo, original interface design, and site text are not granted to you for republication or commercial reuse by these terms. Third-party materials remain subject to their respective rights and licenses. You may use the tools and their outputs for purposes you are legally entitled to pursue.</p>
+    <h2>Changes</h2>
+    <p>Features and these terms may change as the site is updated. Continued use after an update means you accept the revised terms. These plain-language terms describe the current site and may require jurisdiction-specific legal review.</p>
+  </div>
+</section>
+
+ </div>
+<footer><div class="w foot-row"><div><b>Doklume</b> · <a class="by" href="https://www.x3non.xyz" target="_blank" rel="noopener noreferrer">Crafted By Xenon ↗</a><p>Every file is processed on your device and never uploaded. No accounts, no ads, no tracking.</p></div><nav class="foot-links" aria-label="Legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms &amp; Conditions</a></nav></div></footer>
 
 <script>
 (function(){
