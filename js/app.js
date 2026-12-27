@@ -1178,6 +1178,54 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea
 document.addEventListener('copy',e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest('.mark'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&['s','p'].includes(e.key.toLowerCase())&&!document.activeElement.closest('input,textarea,select,[contenteditable="true"]'))e.preventDefault()});
+
+// Replace native emoji glyphs with the themed PNG artwork in assests/emoji.
+{
+const emojiImages={
+'🧩':'puzzle-piece_1f9e9.png','✂️':'scissors_2702-fe0f.png','🗜️':'low-battery_1faab.png',
+'✍️':'pencil_270f-fe0f.png','📏':'triangular-ruler_1f4d0.png','🔑':'key_1f511.png',
+'🔳':'large-blue-square_1f7e6.png','🎬':'clapper-board_1f3ac.png','📄':'page-facing-up_1f4c4.png',
+'🖼️':'artist-palette_1f3a8.png','🔍':'magnifying-glass-tilted-left_1f50d.png','🪄':'magic-wand_1fa84.png',
+'🪪':'identification-card_1faaa.png','🔄':'counterclockwise-arrows-button_1f504.png',
+'🟨':'large-yellow-square_1f7e8.png','🟧':'large-orange-square_1f7e7.png','🌐':'globe-showing-europe-africa_1f30d.png',
+'💧':'droplet_1f4a7.png','🫥':'dotted-line-face_1fae5.png','🎵':'musical-keyboard_1f3b9.png',
+'🎞️':'clapper-board_1f3ac.png','🧷':'safety-vest_1f9ba.png','🎚️':'speaker-medium-volume_1f509.png',
+'🎙️':'microphone_1f3a4.png','📉':'chart-decreasing_1f4c9.png','🔇':'speaker-medium-volume_1f509.png',
+'📷':'movie-camera_1f3a5.png','🖥️':'desktop-computer_1f5a5-fe0f.png','📸':'movie-camera_1f3a5.png',
+'🗂️':'card-file-box_1f5c3-fe0f.png','🔢':'keycap-10_1f51f.png','📝':'memo_1f4dd.png',
+'🔁':'counterclockwise-arrows-button_1f504.png','🖨️':'printer_1f5a8-fe0f.png','📊':'bar-chart_1f4ca.png',
+'🧾':'clipboard_1f4cb.png'
+};
+const replaceEmoji=()=>{
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+    if(!node.parentElement||node.parentElement.closest('script,style,textarea,input'))return;
+    const text=node.nodeValue;
+    if(!text)return;
+    const keys=Object.keys(emojiImages).sort((a,b)=>b.length-a.length);
+    if(!keys.some(key=>text.includes(key)))return;
+    const frag=document.createDocumentFragment();
+    let remaining=text;
+    while(remaining){
+      const next=keys.map(key=>({key,index:remaining.indexOf(key)})).filter(x=>x.index>=0).sort((a,b)=>a.index-b.index)[0];
+      if(!next){frag.append(document.createTextNode(remaining));break}
+      if(next.index>0)frag.append(document.createTextNode(remaining.slice(0,next.index)));
+      const img=document.createElement('img');
+      img.className='emoji-img';
+      img.src='assests/emoji/'+emojiImages[next.key];
+      img.alt='';
+      img.setAttribute('aria-hidden','true');
+      frag.append(img);
+      remaining=remaining.slice(next.index+next.key.length);
+    }
+    node.replaceWith(frag);
+  });
+};
+replaceEmoji();
+new MutationObserver(replaceEmoji).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
 document.querySelectorAll('.split span').forEach((s,i)=>s.style.setProperty('--i',i));
 let scrollFrame=0;
 const onS=()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;top.classList.toggle('sc',scrollY>16);const m=document.documentElement.scrollHeight-innerHeight;sp.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')'})};addEventListener('scroll',onS,{passive:true});onS();

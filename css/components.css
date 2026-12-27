@@ -156,6 +156,10 @@ a.card::after{content:"↗";position:absolute;top:18px;right:18px;color:var(--ac
 a.card:hover::after{opacity:1;transform:none}
 .card>*{position:relative}
 .card .i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-size:21px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
+.emoji-img{display:inline-block;width:1.1em;height:1.1em;object-fit:contain;vertical-align:-0.12em}
+.chip b .emoji-img{width:22px;height:22px}
+.card .i .emoji-img{width:26px;height:26px}
+.row>span:first-child .emoji-img{width:18px;height:18px}
 .card h3{margin:14px 0 4px;font-size:1.05rem;letter-spacing:-.02em}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .35s var(--e),transform .35s var(--e)}.rv.in{opacity:1;transform:none}
 /* pages */
