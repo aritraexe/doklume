@@ -166,3 +166,19 @@ button:focus-visible,a:focus-visible,.tile:focus-visible{outline-color:rgba(116,
 ::view-transition-new(root){z-index:2;animation-name:theme-crossfade-in}
 @keyframes theme-crossfade-out{to{opacity:0}}
 @keyframes theme-crossfade-in{from{opacity:0}}
+@media(max-width:760px){
+  body{background-attachment:scroll}
+  .aurora{display:none}
+  :root[data-theme] .search,:root[data-theme] .tile,:root[data-theme] .card,:root[data-theme] .panel{
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  :root[data-theme] .top .pill-nav,:root[data-theme] .sheet{
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  .card::before,.tile::before{display:none}
+  .card:hover,.tile:hover{transform:none}
+  .rv,.split span,.sub,.search,.enter{animation:none;opacity:1;transform:none;filter:none}
+  #home .card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+}
