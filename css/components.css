@@ -16,7 +16,7 @@ h2{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;fon
 .card,.panel{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border-radius:16px;backdrop-filter:blur(6px)}
 a.card:hover{border-color:rgba(21,199,212,.55);box-shadow:0 10px 36px rgba(21,199,212,.09)}
 button,.tag{font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif}
-button.p{background:linear-gradient(110deg,var(--brand-cyan),var(--brand-blue) 28%,var(--brand-violet) 58%,var(--brand-pink) 78%,var(--brand-coral) 90%,var(--brand-gold));border:0;box-shadow:0 6px 24px rgba(40,105,233,.25)}
+button.p{background:var(--glass-button-bg);color:var(--glass-button-text);border:1px solid var(--glass-button-border);-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);box-shadow:0 6px 20px -10px var(--glass-button-shadow),inset 0 1px 0 rgba(255,255,255,.42)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid rgba(116,72,223,.6);outline-offset:1px}
 .trim-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px}
 .trim-times label{display:grid;gap:6px;color:var(--tx);font:600 13px "Plus Jakarta Sans","Inter",sans-serif}
@@ -177,8 +177,8 @@ input[type=text],select,textarea{border-radius:12px;background:rgba(255,255,255,
 input[type=text]:focus,select:focus,textarea:focus{outline:0;border-color:rgba(21,199,212,.6);box-shadow:0 0 0 4px rgba(21,199,212,.12)}
 button{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .25s,border-color .25s,transform .25s var(--e),box-shadow .3s}
 button:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}button:active:not(:disabled){transform:scale(.97)}
-button.p{padding:13px 26px;border-radius:14px;background:linear-gradient(110deg,var(--brand-cyan),var(--brand-blue) 28%,var(--brand-violet) 58%,var(--brand-pink) 78%,var(--brand-coral) 90%,var(--brand-gold));color:#071326;border:0;box-shadow:0 10px 30px -8px rgba(40,105,233,.38),inset 0 1px 0 rgba(255,255,255,.4)}
-button.p:hover:not(:disabled){filter:saturate(1.12) brightness(1.06);box-shadow:0 14px 40px -8px rgba(40,105,233,.48),inset 0 1px 0 rgba(255,255,255,.5)}
+button.p{padding:13px 26px;border-radius:14px;background:var(--glass-button-bg);color:var(--glass-button-text);border:1px solid var(--glass-button-border);-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);box-shadow:0 8px 22px -12px var(--glass-button-shadow),inset 0 1px 0 rgba(255,255,255,.48)}
+button.p:hover:not(:disabled){background:var(--glass-button-hover);border-color:var(--glass-button-border);filter:none;box-shadow:0 10px 26px -12px var(--glass-button-shadow),inset 0 1px 0 rgba(255,255,255,.62)}
 button:focus-visible,a:focus-visible,.tile:focus-visible{outline:2px solid rgba(116,72,223,.72);outline-offset:3px}
 .bar{height:7px;background:rgba(255,255,255,.07)}.bar i{background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue),var(--brand-violet))}
 .st:not(:empty){padding:11px 15px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
