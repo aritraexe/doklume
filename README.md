@@ -3,7 +3,7 @@
 Free, private file tools that run entirely in the browser. No uploads, no accounts, no tracking.
 
 - **PDF:** merge, split, compress, PDF to images, images to PDF, organize, page numbers, watermark, PDF to text, Word to HTML/text, Markdown and HTML, text to PDF, spreadsheet converter, JSON/YAML
-- **Images:** compress, upscale, remove background, resize, crop, rotate, convert, HTML to image, watermark, blur face
+- **Images:** compress, upscale, remove background, passport photo maker, resize, crop, rotate, convert, HTML to image, watermark, blur face
 - **Audio and video:** convert, extract, trim, merge, speed/volume/fades, recorder, video to GIF, trim, compress, mute, capture frame, screen recorder
 - **Utilities:** QR codes, unit converter, text tools, password generator
 
@@ -26,7 +26,7 @@ For local previews, serve the repository through HTTP instead of opening `index.
 
 ## Notes
 
-- Libraries load from cdnjs and jsDelivr at pinned versions: pdf-lib, pdf.js, JSZip, qrcode-generator, mammoth, marked, turndown, SheetJS, js-yaml and lamejs.
+- Libraries load from cdnjs and jsDelivr at pinned versions: pdf-lib, pdf.js, JSZip, qrcode-generator, mammoth, marked, turndown, SheetJS, js-yaml, lamejs and MediaPipe Selfie Segmentation. The passport photo tool downloads the segmentation model when needed; photos remain in the browser and are not uploaded.
 - Replace the placeholder logo: search `index.html` for `LOGO:` and swap the inline SVG for your own.
 - Video trim, compress and mute are re-recorded in real time in the browser.
 - Microphone and screen recording need HTTPS (GitHub Pages provides it) and browser permission.

@@ -12,7 +12,8 @@ const libraries={
   turndown:{src:'https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js',ready:()=>!!window.TurndownService},
   xlsx:{src:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',ready:()=>!!window.XLSX},
   jsyaml:{src:'https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js',ready:()=>!!window.jsyaml},
-  lamejs:{src:'https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js',ready:()=>!!window.lamejs}
+  lamejs:{src:'https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js',ready:()=>!!window.lamejs},
+  selfieSeg:{src:'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js',ready:()=>!!window.SelfieSegmentation}
 };
 const libraryLoads=new Map();
 function loadLibrary(name){
@@ -368,6 +369,7 @@ const IMGT=[
 ['img-compress','Compress IMAGE','Shrink JPG, PNG and WebP with a live size preview.','🗜️','Optimize'],
 ['img-upscale','Upscale','Enlarge images up to 4× with sharpening.','🔍','Optimize'],
 ['img-nobg','Remove background','Cut plain backgrounds out to a transparent PNG.','🪄','Optimize'],
+['passport-photo','Passport Photo Maker','Create passport-size photos and print-ready A4 sheets.','🪪','Optimize'],
 ['img-resize','Resize IMAGE','Set exact pixels or a percentage.','↔️','Modify'],
 ['img-crop','Crop IMAGE','Drag to crop, with aspect-ratio presets.','✂️','Modify'],
 ['img-rotate','Rotate IMAGE','Rotate by 90° or any angle, and flip.','🔄','Modify'],
@@ -456,6 +458,158 @@ single(id,img=>{const s=IT[id];s.bg=null;
 $$(id,'auto').onclick=()=>{IT[id].bg=null;nb()};
 $$(id,'cv').onclick=e=>{const s=IT[id];if(!s.d)return;const r=e.target.getBoundingClientRect(),x=clamp(Math.floor((e.clientX-r.left)*s.d.width/r.width),0,s.d.width-1),y=clamp(Math.floor((e.clientY-r.top)*s.d.height/r.height),0,s.d.height-1),p=(y*s.d.width+x)*4;s.bg=[s.d.data[p],s.d.data[p+1],s.d.data[p+2]];nb()};
 $$(id,'go').onclick=async()=>{try{const b=await blob($$(id,'cv'),'image/png');await save(base(IT[id].file)+'_no-bg.png',b,id)}catch(e){status(id,e.message,'er')}}}
+
+// Passport photo maker
+{
+const id='passport-photo',presets=[
+  {w:35,h:45,title:'3.5 × 4.5 cm',px:'35 × 45 mm',countries:'India, Australia, Europe, UK, Pakistan'},
+  {w:50.8,h:50.8,title:'2 × 2 inch',px:'51 × 51 mm',countries:'USA, Philippines'},
+  {w:50,h:70,title:'50 × 70 mm',px:'5 × 7 cm',countries:'Canada'},
+  {w:40,h:60,title:'40 × 60 mm',px:'4 × 6 cm',countries:'Vietnam (e-Visa)'}
+];
+let state={step:1,dpi:300,size:{w:35,h:45},customUnit:'cm',background:'#ffffff',layout:'a4'};
+const units={cm:10,mm:1,inch:25.4};
+mk(id,`<ol class="passport-steps" aria-label="Passport photo steps"><li aria-current="step">Size</li><li>Crop</li><li>Background</li><li>Download</li></ol>
+<div class="passport-step-view" data-step="1">
+  <h2>Select passport photo size</h2>
+  <div class="passport-size-grid">${presets.map((p,i)=>`<button type="button" class="passport-size-option${i===0?' selected':''}" data-preset="${i}" aria-pressed="${i===0}"><b>${p.title}</b><span>${p.px}</span><small>${p.countries}</small></button>`).join('')}
+    <div class="passport-custom-size" id="${id}-custom-size"><b>Custom size</b><div class="passport-unit-row"><label><input type="radio" name="${id}-unit" value="cm" checked> CM</label><label><input type="radio" name="${id}-unit" value="mm"> MM</label><label><input type="radio" name="${id}-unit" value="inch"> Inch</label><label><input type="radio" name="${id}-unit" value="px"> PX</label></div><div class="passport-dimensions"><label><span>Width</span><input id="${id}-custom-w" type="number" min="1" step="any" value="6"></label><span>×</span><label><span>Height</span><input id="${id}-custom-h" type="number" min="1" step="any" value="6"></label></div><small>Enter a custom photo size</small></div>
+  </div>
+  <div class="opt passport-dpi"><label>Print resolution (DPI) <input id="${id}-dpi" type="number" min="72" max="1200" step="1" value="300"></label><span>Used to calculate print-ready pixel dimensions.</span></div>
+  <p class="hint" id="${id}-size-note">Selected: 35 × 45 mm · 413 × 531 px at 300 DPI.</p>
+  <button class="p" id="${id}-size-next" type="button">Next</button>
+</div>
+<div class="passport-step-view" data-step="2" hidden>
+  <h2>Crop face</h2><p class="hint">Choose a photo, then drag the crop frame over the subject. Use the corner handle or zoom controls to adjust it.</p>
+  <div class="drop passport-upload" id="${id}-upload" role="button" tabindex="0" aria-label="Choose a photo or drop it here"><b>Click to choose a photo</b> or drag it here</div><input id="${id}-file" type="file" accept="image/*" hidden>
+  <div class="passport-crop-layout" id="${id}-crop-ui" hidden>
+    <div class="passport-crop-work"><div class="passport-zoom"><button type="button" id="${id}-zoom-out" aria-label="Zoom out">−</button><span>Zoom</span><button type="button" id="${id}-zoom-in" aria-label="Zoom in">+</button></div>
+      <div class="passport-crop-stage"><canvas id="${id}-source"></canvas><div class="passport-crop-window" id="${id}-crop-window" role="group" aria-label="Photo crop area"><button type="button" class="passport-crop-handle" id="${id}-crop-handle" aria-label="Resize crop area"></button></div></div>
+      <p class="hint" id="${id}-crop-size"></p>
+    </div>
+    <div class="passport-adjustments"><label>Brightness <output id="${id}-brightv">100</output><input id="${id}-bright" type="range" min="50" max="150" value="100"></label>
+      <label>Saturation <output id="${id}-satv">100</output><input id="${id}-sat" type="range" min="0" max="200" value="100"></label>
+      <label>Contrast <output id="${id}-contrastv">100</output><input id="${id}-contrast" type="range" min="50" max="150" value="100"></label>
+      <label>Warmth <output id="${id}-warmv">0</output><input id="${id}-warm" type="range" min="-50" max="50" value="0"></label>
+    </div>
+  </div>
+  <div class="passport-actions"><button type="button" id="${id}-size-back">← Back</button><button type="button" class="p" id="${id}-crop-next" disabled>Save &amp; Next</button></div>
+</div>
+<div class="passport-step-view" data-step="3" hidden>
+  <h2>Select background style</h2><p class="hint">The subject cutout is processed on your device. Choose a background color for the finished photo.</p>
+  <div class="passport-preview-pair"><article><canvas id="${id}-original-preview"></canvas><span>Original crop</span></article><article><canvas id="${id}-background-preview"></canvas><span>Background</span></article></div>
+  <div class="passport-backgrounds" role="group" aria-label="Background color">
+    <button type="button" class="selected" data-bg="#ffffff" aria-pressed="true"><i style="background:#fff"></i>White</button>
+    <button type="button" data-bg="#f1f1f1" aria-pressed="false"><i style="background:#f1f1f1"></i>Light gray</button>
+    <button type="button" data-bg="#dcecff" aria-pressed="false"><i style="background:#dcecff"></i>Light blue</button>
+    <button type="button" data-bg="#fff4e5" aria-pressed="false"><i style="background:#fff4e5"></i>Warm white</button>
+    <button type="button" data-bg="transparent" aria-pressed="false"><i class="passport-checker"></i>Transparent</button>
+    <label class="passport-color"><i id="${id}-color-swatch"></i>Custom <input id="${id}-color" type="color" value="#ffffff" aria-label="Custom background color"></label>
+  </div>
+  <label class="passport-name-toggle"><input type="checkbox" id="${id}-add-name"> Write name &amp; date on image</label>
+  <div class="opt passport-name-fields" id="${id}-name-fields" hidden><label>Name <input type="text" id="${id}-name" maxlength="60" placeholder="Optional name"></label><label>Date <input type="date" id="${id}-date"></label></div>
+  <div class="passport-actions"><button type="button" id="${id}-crop-back">← Back</button><button type="button" class="p" id="${id}-download-next">Continue to downloads</button></div>
+</div>
+<div class="passport-step-view" data-step="4" hidden>
+  <h2>Download passport photos</h2><div class="passport-download-layout"><article class="passport-download-card"><h3>Individual photo</h3><canvas id="${id}-final-preview"></canvas><button type="button" class="p" id="${id}-photo-download">Download photo</button></article>
+    <article class="passport-download-card passport-sheet-card"><h3>Print sheet</h3>
+      <div class="passport-layout-options" role="group" aria-label="Print sheet layout"><label><input type="radio" name="${id}-layout" value="a4" checked> A4</label><label><input type="radio" name="${id}-layout" value="three"> 3 per row / A4</label><label><input type="radio" name="${id}-layout" value="custom"> Custom</label></div>
+      <div id="${id}-custom-paper" class="passport-custom-paper" hidden><div class="passport-dimensions"><label><span>Paper width (mm)</span><input id="${id}-paper-w" type="number" min="30" max="1000" value="210"></label><span>×</span><label><span>Paper height (mm)</span><input id="${id}-paper-h" type="number" min="30" max="1000" value="297"></label></div><div class="passport-dimensions"><label><span>Photo width (mm)</span><input id="${id}-print-w" type="number" min="10" max="200"></label><span>×</span><label><span>Photo height (mm)</span><input id="${id}-print-h" type="number" min="10" max="200"></label></div></div>
+      <canvas id="${id}-sheet-preview"></canvas><p class="hint" id="${id}-sheet-note"></p><button type="button" class="p" id="${id}-sheet-download">Download sheet</button>
+    </article>
+  </div>
+  <div class="passport-actions"><button type="button" id="${id}-bg-back">← Back</button><button type="button" id="${id}-new">＋ Make new image</button></div>
+</div>`,{nodz:true});
+
+const views=[...document.querySelectorAll(`#${id} .passport-step-view`)],steps=[...document.querySelectorAll(`#${id} .passport-steps li`)];
+const step=n=>{state.step=n;views.forEach(v=>v.hidden=+v.dataset.step!==n);steps.forEach((s,i)=>{if(i+1===n)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')});status(id,'')};
+const unitFactor=(u,dpi)=>u==='px'?25.4/dpi:units[u];
+const pixels=(mm,dpi)=>Math.round(mm*dpi/25.4);
+const customToMm=()=>{const dpi=+$$(id,'dpi').value||300,f=unitFactor(state.customUnit,dpi);return{w:+$$(id,'custom-w').value*f,h:+$$(id,'custom-h').value*f}};
+const choosePreset=i=>{const p=presets[i];state.size={w:p.w,h:p.h};document.querySelectorAll(`#${id} .passport-size-option`).forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',String(j===i))});$$(id,'custom-size').classList.remove('selected');updateSizeNote()};
+function updateSizeNote(){const s=state.custom?customToMm():state.size,dpi=+$$(id,'dpi').value||300;$$(id,'size-note').textContent=`Selected: ${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm · ${pixels(s.w,dpi)} × ${pixels(s.h,dpi)} px at ${dpi} DPI.`}
+$$ (id,'custom-size').onclick=()=>{state.custom=true;$$(id,'custom-size').classList.add('selected');document.querySelectorAll(`#${id} .passport-size-option`).forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});updateSizeNote()};
+document.querySelectorAll(`#${id} .passport-size-option`).forEach(b=>b.onclick=()=>{state.custom=false;choosePreset(+b.dataset.preset)});
+document.querySelectorAll(`input[name="${id}-unit"]`).forEach(r=>r.onchange=()=>{if(!r.checked)return;const prev=unitFactor(state.customUnit,+$$(id,'dpi').value||300),next=unitFactor(r.value,+$$(id,'dpi').value||300);['custom-w','custom-h'].forEach(k=>{$$(id,k).value=(+$$(id,k).value*prev/next).toFixed(2)});state.customUnit=r.value;state.custom=true;$$(id,'custom-size').classList.add('selected');document.querySelectorAll(`#${id} .passport-size-option`).forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});updateSizeNote()});
+['custom-w','custom-h'].forEach(k=>$$(id,k).oninput=()=>{state.custom=true;$$(id,'custom-size').classList.add('selected');document.querySelectorAll(`#${id} .passport-size-option`).forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});updateSizeNote()});
+$$ (id,'dpi').oninput=updateSizeNote;
+$$ (id,'size-next').onclick=()=>{const s=state.custom?customToMm():state.size,dpi=+$$(id,'dpi').value;
+  if(!Number.isFinite(s.w)||!Number.isFinite(s.h)||s.w<10||s.h<10||s.w>200||s.h>200)return status(id,'Photo width and height must each be between 10 and 200 mm.','er');
+  if(!Number.isInteger(dpi)||dpi<72||dpi>1200)return status(id,'Enter a print resolution from 72 to 1200 DPI.','er');
+  if(pixels(s.w,dpi)*pixels(s.h,dpi)>24000000)return status(id,'This size and DPI would exceed 24 megapixels. Choose a smaller size or lower DPI.','er');
+  state.size=s;state.dpi=dpi;$$(id,'print-w').value=s.w.toFixed(1);$$(id,'print-h').value=s.h.toFixed(1);step(2)};
+$$ (id,'size-back').onclick=()=>step(1);
+
+const upload=$$(id,'upload'),fileInput=$$(id,'file'),sourceCanvas=$$(id,'source'),cropWindow=$$(id,'crop-window');
+upload.onclick=()=>fileInput.click();upload.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click()}};upload.ondragover=e=>{e.preventDefault();upload.classList.add('over')};upload.ondragleave=()=>upload.classList.remove('over');
+upload.ondrop=e=>{e.preventDefault();upload.classList.remove('over');if(e.dataTransfer.files[0])readPhoto(e.dataTransfer.files[0])};
+fileInput.onchange=()=>{const f=fileInput.files[0];fileInput.value='';if(f)readPhoto(f)};
+async function readPhoto(f){if(!f.type.startsWith('image/'))return status(id,'Please choose an image file.','er');
+  try{const img=await load(f);state.file=f;state.img=img;const scale=Math.min(1,1100/img.naturalWidth,760/img.naturalHeight);sourceCanvas.width=Math.max(1,Math.round(img.naturalWidth*scale));sourceCanvas.height=Math.max(1,Math.round(img.naturalHeight*scale));sourceCanvas.getContext('2d').drawImage(img,0,0,sourceCanvas.width,sourceCanvas.height);
+    const aspect=state.size.w/state.size.h,w=Math.min(img.naturalWidth*.82,img.naturalHeight*aspect*.82),h=w/aspect;state.crop={x:(img.naturalWidth-w)/2,y:(img.naturalHeight-h)/2,w,h};
+    $$(id,'crop-ui').hidden=false;upload.textContent='✓ '+f.name+' · '+img.naturalWidth+' × '+img.naturalHeight+' px (click to change)';$$(id,'crop-next').disabled=false;updateCropWindow();status(id,'Photo loaded. Drag the crop box to position it, or use its corner and zoom controls.','ok')
+  }catch(e){status(id,e.message,'er')}}
+function updateCropWindow(){if(!state.img||!state.crop)return;const c=state.crop,w=state.img.naturalWidth,h=state.img.naturalHeight;cropWindow.style.left=c.x/w*100+'%';cropWindow.style.top=c.y/h*100+'%';cropWindow.style.width=c.w/w*100+'%';cropWindow.style.height=c.h/h*100+'%';$$(id,'crop-size').textContent=`Crop ratio ${state.size.w.toFixed(1)} : ${state.size.h.toFixed(1)} · ${Math.round(c.w)} × ${Math.round(c.h)} source px`}
+let drag=null;
+cropWindow.onpointerdown=e=>{if(!state.crop)return;e.preventDefault();cropWindow.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,c:{...state.crop},resize:!!e.target.closest('.passport-crop-handle')}};
+cropWindow.onpointermove=e=>{if(!drag||!state.img)return;const r=sourceCanvas.getBoundingClientRect(),dx=(e.clientX-drag.x)*state.img.naturalWidth/r.width,dy=(e.clientY-drag.y)*state.img.naturalHeight/r.height,c={...drag.c},a=state.size.w/state.size.h;
+  if(drag.resize){const maxW=Math.min(state.img.naturalWidth-drag.c.x,(state.img.naturalHeight-drag.c.y)*a);c.w=clamp(drag.c.w+dx,Math.min(maxW,Math.min(state.img.naturalWidth,state.img.naturalHeight*a)*.12),maxW);c.h=c.w/a}
+  else{c.x=clamp(drag.c.x+dx,0,state.img.naturalWidth-c.w);c.y=clamp(drag.c.y+dy,0,state.img.naturalHeight-c.h)}
+  c.w=Math.min(c.w,state.img.naturalWidth);c.h=Math.min(c.h,state.img.naturalHeight);c.x=clamp(c.x,0,state.img.naturalWidth-c.w);c.y=clamp(c.y,0,state.img.naturalHeight-c.h);state.crop=c;updateCropWindow()};
+cropWindow.onpointerup=cropWindow.onpointercancel=()=>{drag=null};
+function zoomCrop(f){if(!state.crop||!state.img)return;const c=state.crop,w=state.img.naturalWidth,h=state.img.naturalHeight,a=state.size.w/state.size.h,nw=clamp(c.w*f,Math.min(w,h*a)*.12,Math.min(w,h*a)),nh=nw/a,cx=c.x+c.w/2,cy=c.y+c.h/2;state.crop={x:clamp(cx-nw/2,0,w-nw),y:clamp(cy-nh/2,0,h-nh),w:nw,h:nh};updateCropWindow()}
+$$ (id,'zoom-in').onclick=()=>zoomCrop(.85);$$ (id,'zoom-out').onclick=()=>zoomCrop(1/.85);
+function makeEditedCrop(){const s=state.size,dpi=state.dpi,w=pixels(s.w,dpi),h=pixels(s.h,dpi);if(w*h>24000000)throw new Error('The output would exceed 24 megapixels. Lower the DPI or choose a smaller photo size.');
+  const c=canvas(w,h),x=c.getContext('2d');x.filter=`brightness(${$$(id,'bright').value}%) saturate(${$$(id,'sat').value}%) contrast(${$$(id,'contrast').value}%)`;x.drawImage(state.img,state.crop.x,state.crop.y,state.crop.w,state.crop.h,0,0,w,h);x.filter='none';
+  const warmth=+$$(id,'warm').value;if(warmth){x.fillStyle=warmth>0?`rgba(255,132,44,${Math.abs(warmth)/320})`:`rgba(46,111,255,${Math.abs(warmth)/420})`;x.fillRect(0,0,w,h)}
+  return c}
+$$ (id,'crop-next').onclick=async()=>{const b=$$(id,'crop-next');if(!state.crop)return status(id,'Choose a photo before continuing.','er');b.disabled=true;status(id,'Loading the on-device background-removal model…');prog(id,0);
+  let segmenter;
+  try{await loadLibrary('selfieSeg');const edited=makeEditedCrop();state.edited=edited;status(id,'Removing the background on your device…');await tick();
+    segmenter=new SelfieSegmentation({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/${f}`});segmenter.setOptions({modelSelection:1});
+    const result=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Background removal timed out. Try a smaller image or try again.')),45000);segmenter.onResults(r=>{clearTimeout(timer);resolve(r)});segmenter.send({image:edited}).catch(e=>{clearTimeout(timer);reject(e)})});
+    if(!result.segmentationMask)throw new Error('The background-removal model did not return a subject mask. Try another photo.');
+    const cutout=canvas(edited.width,edited.height),cx=cutout.getContext('2d');cx.drawImage(edited,0,0);cx.globalCompositeOperation='destination-in';cx.drawImage(result.segmentationMask,0,0,cutout.width,cutout.height);cx.globalCompositeOperation='source-over';state.cutout=cutout;
+    const original=$$(id,'original-preview');original.width=edited.width;original.height=edited.height;original.getContext('2d').drawImage(edited,0,0);state.background='#ffffff';paintFinal();step(3);prog(id);status(id,'Background removed. Choose a background style.','ok')
+  }catch(e){prog(id);status(id,'Could not remove the background: '+(e.message||e)+'. Your photo has not been uploaded.','er')}
+  finally{if(segmenter)segmenter.close();b.disabled=false}};
+
+const finalPreview=$$(id,'final-preview'),backgroundPreview=$$(id,'background-preview');
+function paintFinal(){if(!state.cutout)return;const c=canvas(state.cutout.width,state.cutout.height),x=c.getContext('2d');if(state.background!=='transparent'){x.fillStyle=state.background;x.fillRect(0,0,c.width,c.height)}x.drawImage(state.cutout,0,0);
+  if($$(id,'add-name').checked){const text=[$$(id,'name').value.trim(),$$(id,'date').value].filter(Boolean).join(' · ');if(text){const bh=Math.max(30,c.height*.12);x.fillStyle='rgba(255,255,255,.82)';x.fillRect(0,c.height-bh,c.width,bh);x.fillStyle='#111';x.font=`600 ${Math.max(14,Math.round(c.width*.045))}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height-bh/2,c.width*.94)}}
+  state.finalCanvas=c;[backgroundPreview,finalPreview].forEach(cv=>{cv.width=c.width;cv.height=c.height;cv.getContext('2d').clearRect(0,0,c.width,c.height);cv.getContext('2d').drawImage(c,0,0)})}
+document.querySelectorAll(`#${id} .passport-backgrounds button`).forEach(b=>b.onclick=()=>{state.background=b.dataset.bg;document.querySelectorAll(`#${id} .passport-backgrounds button`).forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});paintFinal()});
+$$ (id,'color').oninput=()=>{state.background=$$(id,'color').value;document.querySelectorAll(`#${id} .passport-backgrounds button`).forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});$$ (id,'color-swatch').style.background=state.background;paintFinal()};
+$$ (id,'add-name').onchange=()=>{$$(id,'name-fields').hidden=!$$(id,'add-name').checked;paintFinal()};
+['name','date'].forEach(k=>$$(id,k).oninput=paintFinal);
+$$ (id,'crop-back').onclick=()=>step(2);$$ (id,'download-next').onclick=()=>{if(!state.finalCanvas)return status(id,'Finish cropping and background removal first.','er');const sheetReady=renderSheet();step(4);if(!sheetReady)status(id,'The print sheet could not be rendered at this DPI and paper size. Go back to adjust the photo size or DPI, or download the individual photo.','er')};
+$$ (id,'bg-back').onclick=()=>step(3);
+
+const sheetPreview=$$(id,'sheet-preview');
+function sheetSpec(){const layout=document.querySelector(`input[name="${id}-layout"]:checked`).value,custom=layout==='custom',paperW=custom?+$$(id,'paper-w').value:210,paperH=custom?+$$(id,'paper-h').value:297,photoW=custom?+$$(id,'print-w').value:state.size.w,photoH=custom?+$$(id,'print-h').value:state.size.h;return{layout,paperW,paperH,photoW,photoH}}
+function renderSheet(){if(!state.finalCanvas)return false;const {layout,paperW,paperH,photoW,photoH}=sheetSpec(),dpi=state.dpi,note=$$(id,'sheet-note');
+  if(![paperW,paperH,photoW,photoH].every(Number.isFinite)||paperW<30||paperH<30||paperW>1000||paperH>1000||photoW<10||photoH<10||photoW>200||photoH>200)return status(id,'Enter valid paper dimensions from 30 to 1000 mm and photo dimensions from 10 to 200 mm.','er'),false;
+  const w=pixels(paperW,dpi),h=pixels(paperH,dpi);if(w*h>30000000)return status(id,'The print sheet would exceed 30 megapixels. Lower the DPI or paper size.','er'),false;
+  const margin=pixels(5,dpi),gap=pixels(2,dpi),pw=pixels(photoW,dpi),ph=pixels(photoH,dpi),cols=layout==='three'?3:Math.floor((w-margin*2+gap)/(pw+gap)),rows=Math.floor((h-margin*2+gap)/(ph+gap));
+  if(layout==='three'&&pw*3+gap*2>w-margin*2)return status(id,'Three photos per row do not fit at this photo size. Reduce the print size or choose another layout.','er'),false;
+  if(cols<1||rows<1)return status(id,'The selected photo size does not fit on this paper. Reduce the size or choose a larger sheet.','er'),false;
+  const c=canvas(w,h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);let count=0;
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const px=margin+col*(pw+gap),py=margin+row*(ph+gap);if(px+pw>w-margin)continue;x.drawImage(state.finalCanvas,px,py,pw,ph);count++}
+  sheetPreview.width=c.width;sheetPreview.height=c.height;sheetPreview.getContext('2d').drawImage(c,0,0);state.sheetCanvas=c;note.textContent=`${count} photo${count===1?'':'s'} · ${paperW} × ${paperH} mm · ${dpi} DPI`;status(id,'');return true}
+document.querySelectorAll(`input[name="${id}-layout"]`).forEach(r=>r.onchange=()=>{$$(id,'custom-paper').hidden=r.value!=='custom';if(r.value==='custom'){$$(id,'print-w').value=state.size.w.toFixed(1);$$(id,'print-h').value=state.size.h.toFixed(1)}renderSheet()});
+['paper-w','paper-h','print-w','print-h'].forEach(k=>$$(id,k).oninput=()=>{if(document.querySelector(`input[name="${id}-layout"]:checked`).value==='custom')renderSheet()});
+const pngCrcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(data){let c=0xffffffff;for(const b of data)c=pngCrcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+async function setPngDpi(image,dpi){const src=new Uint8Array(await image.arrayBuffer());let at=8,insertAt=0;while(at+12<=src.length){const len=new DataView(src.buffer,src.byteOffset+at,4).getUint32(0),type=String.fromCharCode(...src.subarray(at+4,at+8)),end=at+12+len;if(end>src.length)throw new Error('The PNG image data is incomplete.');if(type==='IHDR')insertAt=end;at=end;if(type==='IEND')break}
+  if(!insertAt)throw new Error('Could not set print resolution on this PNG.');const ppm=Math.round(dpi/.0254),data=new Uint8Array(9),dv=new DataView(data.buffer);dv.setUint32(0,ppm);dv.setUint32(4,ppm);data[8]=1;
+  const chunk=new Uint8Array(21),cv=new DataView(chunk.buffer);cv.setUint32(0,9);chunk.set([112,72,89,115],4);chunk.set(data,8);const crcInput=chunk.subarray(4,17);cv.setUint32(17,crc32(crcInput));
+  const kept=[];at=8;let inserted=false;while(at+12<=src.length){const len=new DataView(src.buffer,src.byteOffset+at,4).getUint32(0),type=String.fromCharCode(...src.subarray(at+4,at+8)),end=at+12+len;if(type!=='pHYs')kept.push(src.slice(at,end));at=end;if(type==='IHDR'){kept.push(chunk);inserted=true}if(type==='IEND')break}
+  if(!inserted)throw new Error('Could not set print resolution on this PNG.');kept.unshift(src.slice(0,8));return new Blob(kept,{type:'image/png'})}
+$$ (id,'photo-download').onclick=async()=>{try{const b=await blob(state.finalCanvas,'image/png');await save(base(state.file)+'_passport.png',await setPngDpi(b,state.dpi),id)}catch(e){status(id,e.message,'er')}};
+$$ (id,'sheet-download').onclick=async()=>{try{if(!renderSheet())return;const b=await blob(state.sheetCanvas,'image/png');await save(base(state.file)+'_passport-sheet.png',await setPngDpi(b,state.dpi),id)}catch(e){status(id,e.message,'er')}};
+$$ (id,'new').onclick=()=>{state={step:1,dpi:300,size:{w:35,h:45},customUnit:'cm',background:'#ffffff',layout:'a4'};fileInput.value='';upload.innerHTML='<b>Click to choose a photo</b> or drag it here';$$(id,'crop-ui').hidden=true;$$(id,'crop-next').disabled=true;$$(id,'dpi').value=300;$$(id,'custom-w').value=6;$$(id,'custom-h').value=6;$$(id,'paper-w').value=210;$$(id,'paper-h').value=297;$$(id,'print-w').value=35;$$(id,'print-h').value=45;document.querySelector('input[name="'+id+'-unit"][value="cm"]').checked=true;document.querySelector('input[name="'+id+'-layout"][value="a4"]').checked=true;$$(id,'custom-paper').hidden=true;$$(id,'color').value='#ffffff';$$ (id,'color-swatch').style.background='#ffffff';$$ (id,'add-name').checked=false;$$ (id,'name').value='';$$ (id,'date').value='';$$(id,'name-fields').hidden=true;document.querySelectorAll(`#${id} .passport-backgrounds button`).forEach(b=>{const selected=b.dataset.bg==='#ffffff';b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});state.finalCanvas=null;state.sheetCanvas=null;choosePreset(0);step(1)};
+step(1);choosePreset(0);updateSizeNote();
+}
 
 // 4. Resize
 {const id='img-resize';let ar=1;
