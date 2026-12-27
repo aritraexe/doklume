@@ -27,6 +27,7 @@ For local previews, serve the repository through HTTP instead of opening `index.
 ## Notes
 
 - Libraries load from cdnjs and jsDelivr at pinned versions: pdf-lib, pdf.js, JSZip, qrcode-generator, mammoth, marked, turndown, SheetJS, js-yaml, lamejs and MediaPipe Selfie Segmentation. The passport photo tool downloads the segmentation model when needed; photos remain in the browser and are not uploaded.
+- Home page category and search totals are calculated from rendered tool cards and update when cards are added or removed. Each category ends with a “View all” card linking to its full tool page.
 - Replace the placeholder logo: search `index.html` for `LOGO:` and swap the inline SVG for your own.
 - Video trim, compress and mute are re-recorded in real time in the browser.
 - Microphone and screen recording need HTTPS (GitHub Pages provides it) and browser permission.

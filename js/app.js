@@ -380,6 +380,7 @@ const IMGT=[
 ['img-blur','Blur face','Blur or pixelate faces and sensitive areas.','🫥','Security']];
 const imageCards=['Optimize','Modify','Convert','Security'].map(c=>'<div class="gl">'+c+'</div><div class="grid">'+IMGT.filter(t=>t[4]===c).map(t=>`<a class="card" href="#${t[0]}"><div class="i">${t[3]}</div><h3>${t[1]}</h3><p>${t[2]}</p></a>`).join('')+'</div>').join('');
 document.querySelectorAll('[data-card-group="images"]').forEach(el=>el.innerHTML=imageCards);
+document.querySelectorAll('#home [data-card-group="images"]').forEach(el=>el.lastElementChild.insertAdjacentHTML('beforeend','<a class="card view-all" data-category="images" href="#images"><div class="i">↗</div><h3>View all image tools</h3><p>Browse the complete image tool collection.</p></a>'));
 
 // helpers
 const $$=(id,s)=>$('#'+id+'-'+s);
@@ -545,11 +546,13 @@ upload.onclick=()=>fileInput.click();upload.onkeydown=e=>{if(e.key==='Enter'||e.
 upload.ondrop=e=>{e.preventDefault();upload.classList.remove('over');if(e.dataTransfer.files[0])readPhoto(e.dataTransfer.files[0])};
 fileInput.onchange=()=>{const f=fileInput.files[0];fileInput.value='';if(f)readPhoto(f)};
 async function readPhoto(f){if(!f.type.startsWith('image/'))return status(id,'Please choose an image file.','er');
-  try{const img=await load(f);state.file=f;state.img=img;const scale=Math.min(1,1100/img.naturalWidth,760/img.naturalHeight);sourceCanvas.width=Math.max(1,Math.round(img.naturalWidth*scale));sourceCanvas.height=Math.max(1,Math.round(img.naturalHeight*scale));sourceCanvas.getContext('2d').drawImage(img,0,0,sourceCanvas.width,sourceCanvas.height);
+  try{const img=await load(f);state.file=f;state.img=img;const scale=Math.min(1,1100/img.naturalWidth,760/img.naturalHeight);sourceCanvas.width=Math.max(1,Math.round(img.naturalWidth*scale));sourceCanvas.height=Math.max(1,Math.round(img.naturalHeight*scale));redrawCropPreview();
     const aspect=state.size.w/state.size.h,w=Math.min(img.naturalWidth*.82,img.naturalHeight*aspect*.82),h=w/aspect;state.crop={x:(img.naturalWidth-w)/2,y:(img.naturalHeight-h)/2,w,h};
     $$(id,'crop-ui').hidden=false;upload.textContent='✓ '+f.name+' · '+img.naturalWidth+' × '+img.naturalHeight+' px (click to change)';$$(id,'crop-next').disabled=false;updateCropWindow();status(id,'Photo loaded. Drag the crop box to position it, or use its corner and zoom controls.','ok')
   }catch(e){status(id,e.message,'er')}}
 function updateCropWindow(){if(!state.img||!state.crop)return;const c=state.crop,w=state.img.naturalWidth,h=state.img.naturalHeight;cropWindow.style.left=c.x/w*100+'%';cropWindow.style.top=c.y/h*100+'%';cropWindow.style.width=c.w/w*100+'%';cropWindow.style.height=c.h/h*100+'%';$$(id,'crop-size').textContent=`Crop ratio ${state.size.w.toFixed(1)} : ${state.size.h.toFixed(1)} · ${Math.round(c.w)} × ${Math.round(c.h)} source px`}
+function drawAdjustments(ctx,img,x,y,w,h,crop){ctx.filter=`brightness(${$$(id,'bright').value}%) saturate(${$$(id,'sat').value}%) contrast(${$$(id,'contrast').value}%)`;if(crop)ctx.drawImage(img,crop.x,crop.y,crop.w,crop.h,x,y,w,h);else ctx.drawImage(img,x,y,w,h);ctx.filter='none';const warmth=+$$(id,'warm').value;if(warmth){ctx.fillStyle=warmth>0?`rgba(255,132,44,${Math.abs(warmth)/320})`:`rgba(46,111,255,${Math.abs(warmth)/420})`;ctx.fillRect(x,y,w,h)}}
+function redrawCropPreview(){const ctx=sourceCanvas.getContext('2d');ctx.clearRect(0,0,sourceCanvas.width,sourceCanvas.height);drawAdjustments(ctx,state.img,0,0,sourceCanvas.width,sourceCanvas.height)}
 let drag=null;
 cropWindow.onpointerdown=e=>{if(!state.crop)return;e.preventDefault();cropWindow.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,c:{...state.crop},resize:!!e.target.closest('.passport-crop-handle')}};
 cropWindow.onpointermove=e=>{if(!drag||!state.img)return;const r=sourceCanvas.getBoundingClientRect(),dx=(e.clientX-drag.x)*state.img.naturalWidth/r.width,dy=(e.clientY-drag.y)*state.img.naturalHeight/r.height,c={...drag.c},a=state.size.w/state.size.h;
@@ -560,9 +563,9 @@ cropWindow.onpointerup=cropWindow.onpointercancel=()=>{drag=null};
 function zoomCrop(f){if(!state.crop||!state.img)return;const c=state.crop,w=state.img.naturalWidth,h=state.img.naturalHeight,a=state.size.w/state.size.h,nw=clamp(c.w*f,Math.min(w,h*a)*.12,Math.min(w,h*a)),nh=nw/a,cx=c.x+c.w/2,cy=c.y+c.h/2;state.crop={x:clamp(cx-nw/2,0,w-nw),y:clamp(cy-nh/2,0,h-nh),w:nw,h:nh};updateCropWindow()}
 $$ (id,'zoom-in').onclick=()=>zoomCrop(.85);$$ (id,'zoom-out').onclick=()=>zoomCrop(1/.85);
 function makeEditedCrop(){const s=state.size,dpi=state.dpi,w=pixels(s.w,dpi),h=pixels(s.h,dpi);if(w*h>24000000)throw new Error('The output would exceed 24 megapixels. Lower the DPI or choose a smaller photo size.');
-  const c=canvas(w,h),x=c.getContext('2d');x.filter=`brightness(${$$(id,'bright').value}%) saturate(${$$(id,'sat').value}%) contrast(${$$(id,'contrast').value}%)`;x.drawImage(state.img,state.crop.x,state.crop.y,state.crop.w,state.crop.h,0,0,w,h);x.filter='none';
-  const warmth=+$$(id,'warm').value;if(warmth){x.fillStyle=warmth>0?`rgba(255,132,44,${Math.abs(warmth)/320})`:`rgba(46,111,255,${Math.abs(warmth)/420})`;x.fillRect(0,0,w,h)}
+  const c=canvas(w,h),x=c.getContext('2d');drawAdjustments(x,state.img,0,0,w,h,state.crop);
   return c}
+['bright','sat','contrast','warm'].forEach(k=>$$(id,k).addEventListener('input',()=>{if(state.img)redrawCropPreview()}));
 $$ (id,'crop-next').onclick=async()=>{const b=$$(id,'crop-next');if(!state.crop)return status(id,'Choose a photo before continuing.','er');b.disabled=true;status(id,'Loading the on-device background-removal model…');prog(id,0);
   let segmenter;
   try{await loadLibrary('selfieSeg');const edited=makeEditedCrop();state.edited=edited;status(id,'Removing the background on your device…');await tick();
@@ -752,6 +755,7 @@ EXTRA.push(...DOCT);
 const card=t=>`<a class="card" href="#${t[0]}"><div class="i">${t[3]}</div><h3>${t[1]}</h3><p>${t[2]}</p></a>`;
 const docCards=DOCT.map(card).join('');
 document.querySelectorAll('[data-card-group="docs"]').forEach(el=>el.innerHTML=docCards);
+document.querySelectorAll('#home [data-card-group="docs"]').forEach(el=>el.insertAdjacentHTML('beforeend','<a class="card view-all" data-category="pdf" href="#pdf"><div class="i">↗</div><h3>View all PDF tools</h3><p>Browse the complete PDF tool collection.</p></a>'));
 const PDFA='application/pdf,.pdf';
 const one=(id,cb,preserveButtonState=false)=>bind(id,async fs=>{const f=fs[0];if(!f)return;const go=$$(id,'go');if(go)go.disabled=true;$$(id,'ui').hidden=false;$$(id,'dz').textContent='✓ '+f.name+' · '+fmt(f.size)+' (click to change)';status(id,'');try{await cb(f);if(go&&!preserveButtonState)go.disabled=false}catch(e){if(go)go.disabled=true;status(id,e.message,'er')}});
 const pdfDoc=async f=>pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
@@ -908,6 +912,7 @@ const AVT=[
 EXTRA.push(...AVT);
 const avCards=['Audio','Video'].map(c=>'<div class="gl">'+c+'</div><div class="grid">'+AVT.filter(t=>t[4]===c).map(card).join('')+'</div>').join('');
 document.querySelectorAll('[data-card-group="av"]').forEach(el=>el.innerHTML=avCards);
+document.querySelectorAll('#home [data-card-group="av"]').forEach(el=>el.lastElementChild.insertAdjacentHTML('beforeend','<a class="card view-all" data-category="av" href="#av"><div class="i">↗</div><h3>View all audio &amp; video tools</h3><p>Browse the complete media tool collection.</p></a>'));
 const AUD='audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm',VID='video/*,.mp4,.webm,.mov,.mkv';
 const dur=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const once=(el,ev)=>new Promise((resolve,reject)=>{
@@ -1136,8 +1141,12 @@ $$(id,'dl').onclick=()=>save('screen-recording.'+vext(out),out,id)}
 
 // ===== EXPERIENCE LAYER =====
 {const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,top=$('#top'),sheet=$('#sheet'),menu=$('.menu'),sp=$('.sp'),tabs=$('.tabs');
-const N={pdf:3+DOCT.length,images:IMGT.length,av:AVT.length,utilities:4},total=N.pdf+N.images+N.av+N.utilities;
-document.querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]);$('#q').placeholder='Search '+total+' tools…';
+const H=$('#home');
+const countCategoryCards=id=>{const heading=$('#cat-'+id);let count=0,node=heading&&heading.nextElementSibling;while(node&&node.tagName!=='H2'){count+=node.querySelectorAll('a.card:not(.view-all)').length;node=node.nextElementSibling}return count};
+const updateToolCounts=()=>{const counts={pdf:countCategoryCards('pdf'),images:countCategoryCards('images'),utilities:countCategoryCards('utilities'),av:countCategoryCards('av')};
+  document.querySelectorAll('[data-n]').forEach(e=>{const value=String(counts[e.dataset.n]||0);if(e.textContent!==value)e.textContent=value});
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0),placeholder='Search '+total+' tools…';if($('#q').placeholder!==placeholder)$('#q').placeholder=placeholder};
+updateToolCounts();new MutationObserver(updateToolCounts).observe(H,{childList:true,subtree:true});
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable="true"],a[download],audio[controls],video[controls]'))e.preventDefault()});
 document.addEventListener('copy',e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest('.mark'))e.preventDefault()});
@@ -1151,13 +1160,12 @@ const mvI=a=>{if(!a){ind.style.opacity=0;return}ind.style.opacity=1;ind.style.wi
 tabs.addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a)mvI(a)});tabs.addEventListener('pointerleave',()=>mvI(tabs.querySelector('a.on')));
 window.__ind=()=>mvI(tabs.querySelector('a.on'));addEventListener('resize',window.__ind);window.__ind();
 let pointerFrame=0,pointerEvent;
-document.addEventListener('pointermove',e=>{const target=e.target.closest&&e.target.closest('.card,.tile,button.p');if(e.pointerType!=='mouse'||!target)return;pointerEvent=e;if(pointerFrame)return;pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;const ev=pointerEvent,c=ev.target.closest&&ev.target.closest('.card,.tile');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',ev.clientX-r.left+'px');c.style.setProperty('--my',ev.clientY-r.top+'px')}
-  if(RM)return;const b=ev.target.closest&&ev.target.closest('button.p');if(b&&!b.disabled){const r=b.getBoundingClientRect();b.style.transform='translate('+(ev.clientX-r.left-r.width/2)*.1+'px,'+(ev.clientY-r.top-r.height/2)*.18+'px)'}})});
-document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('button.p');if(b)b.style.transform=''});
+document.addEventListener('pointermove',e=>{const target=e.target.closest&&e.target.closest('.card,.tile');if(e.pointerType!=='mouse'||!target)return;pointerEvent=e;if(pointerFrame)return;pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;const ev=pointerEvent,c=ev.target.closest&&ev.target.closest('.card,.tile');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',ev.clientX-r.left+'px');c.style.setProperty('--my',ev.clientY-r.top+'px')}})});
 if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.classList.remove('rv','in'),600)}}),{threshold:.06,rootMargin:'0px 0px -5% 0px'});
   document.querySelectorAll('#home h2,#home .gl,#home .tile,#home .card').forEach(el=>{el.classList.add('rv');io.observe(el)})}
-const q=$('#q'),none=$('#none'),H=$('#home');
-const filt=()=>{const v=q.value.trim().toLowerCase();let any=0;document.querySelectorAll('#home a.card').forEach(c=>{const m=!v||c.textContent.toLowerCase().includes(v);c.hidden=!m;if(m)any++});
+const q=$('#q'),none=$('#none');
+const filt=()=>{const v=q.value.trim().toLowerCase();let any=0;document.querySelectorAll('#home a.card:not(.view-all)').forEach(c=>{const m=!v||c.textContent.toLowerCase().includes(v);c.hidden=!m;if(m)any++});
+  document.querySelectorAll('#home a.view-all').forEach(c=>{const heading=$('#cat-'+c.dataset.category);let found=false,node=heading&&heading.nextElementSibling;while(v&&node&&node.tagName!=='H2'){if(node.querySelector('a.card:not(.view-all):not([hidden])')){found=true;break}node=node.nextElementSibling}c.hidden=!!v&&!found});
   document.querySelectorAll('#home .grid').forEach(g=>g.hidden=!g.querySelector('a.card:not([hidden])'));document.querySelectorAll('#home .gl').forEach(l=>l.hidden=!!(l.nextElementSibling&&l.nextElementSibling.hidden));
   const k=[...H.children];k.forEach((el,i)=>{if(el.tagName!=='H2')return;let vis=0;for(let j=i+1;j<k.length&&k[j].tagName!=='H2';j++)if(k[j].querySelector&&k[j].querySelector('a.card:not([hidden])'))vis=1;el.hidden=!!v&&!vis});
   $('.bento').hidden=!!v;none.hidden=!v||!!any};
