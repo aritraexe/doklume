@@ -1,6 +1,6 @@
 (function(){
 const content=document.getElementById('page-content');
-const fragments=['home','pdf','images','audio-video','utilities','privacy','terms'];
+const fragments=['pdf','images','audio-video','utilities','privacy','terms'];
 
 function loadScript(src){
   return new Promise((resolve,reject)=>{
@@ -28,14 +28,14 @@ async function initialize(){
     if(!response.ok)throw new Error('Could not load pages/'+name+'.html ('+response.status+').');
     return response.text();
   }));
-  content.innerHTML=parts.join('\n');
+  content.insertAdjacentHTML('beforeend',parts.join('\n'));
   await loadScript('js/app.js');
   await loadScript('js/theme-toggle.js');
 }
 
 initialize().catch(error=>{
   console.error('Doklume page initialization failed:',error);
-  content.replaceChildren(Object.assign(document.createElement('p'),{
+  content.append(Object.assign(document.createElement('p'),{
     className:'st er',
     role:'alert',
     textContent:'The page could not load: '+(error.message||error)+'. Refresh to try again.'

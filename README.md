@@ -18,8 +18,8 @@ For local previews, serve the repository through HTTP instead of opening `index.
 
 ## Source layout
 
-- `index.html` contains the shared shell, navigation, and footer.
-- `pages/home.html`, `pages/pdf.html`, `pages/images.html`, `pages/audio-video.html`, `pages/utilities.html`, `pages/privacy.html`, and `pages/terms.html` keep the corresponding view markup separate. `js/page-loader.js` loads these fragments into the existing hash-routed single-page app before the tool runtime starts.
+- `index.html` contains the shared shell, navigation, footer, and initial homepage so the page can render before JavaScript finishes loading.
+- `pages/pdf.html`, `pages/images.html`, `pages/audio-video.html`, `pages/utilities.html`, `pages/privacy.html`, and `pages/terms.html` keep the remaining view markup separate. `js/page-loader.js` loads these fragments into the existing hash-routed single-page app before the tool runtime starts.
 - `css/base.css`, `css/components.css`, and `css/theme.css` contain the styles, linked in cascade order.
 - `js/theme-init.js` applies the saved theme before rendering; `js/theme-toggle.js` handles theme changes.
 - `js/app.js` contains the shared tool runtime and interactions. Tool handlers share helpers and state, so they remain in one ordered runtime to avoid changing behavior.
