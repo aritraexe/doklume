@@ -369,7 +369,7 @@ const IMGT=[
 ['img-compress','Compress IMAGE','Shrink JPG, PNG and WebP with a live size preview.','🗜️','Optimize'],
 ['img-upscale','Upscale','Enlarge images up to 4× with sharpening.','🔍','Optimize'],
 ['img-nobg','Remove background','Cut plain backgrounds out to a transparent PNG.','🪄','Optimize'],
-['passport-photo','Passport Photo Maker','Create passport-size photos and print-ready A4 sheets.','🪪','Optimize'],
+['passport-photo','Passport Photo Maker','Create passport-size photos and print-ready images.','🪪','Optimize'],
 ['img-resize','Resize IMAGE','Set exact pixels or a percentage.','↔️','Modify'],
 ['img-crop','Crop IMAGE','Drag to crop, with aspect-ratio presets.','✂️','Modify'],
 ['img-rotate','Rotate IMAGE','Rotate by 90° or any angle, and flip.','🔄','Modify'],
@@ -1097,11 +1097,38 @@ $$(id,'go').onclick=async()=>{const k=$$(id,'go');k.disabled=true;try{const s=cl
   status(id,'Encoding GIF…');await tick();const g=gif(fr,w,h,Math.round(100/fps)),im=$$(id,'out');setPreviewSource(im,g);im.hidden=false;prog(id);await save(base(f)+'.gif',g,id)}catch(er){status(id,er.message,'er');prog(id)}k.disabled=false}}
 
 // 8. Trim video
-{const id='av-vtrim';let f,p;
-mk(id,`${VP(id)}<div class="opt"><label>Start ${I(id,'s','0',80)} s</label><button id="${id}-ms">Set start to current time</button><label>End ${I(id,'e','',80)} s</label><button id="${id}-me">Set end to current time</button></div><p class="hint">The clip is re-recorded in real time, so a 1-minute clip takes about a minute. Output is usually WebM.</p>${DLB(id,'Trim &amp; download')}`,{cat:'av',accept:VID});
-vone(id,(x,v)=>{f=x;p=v;$$(id,'s').value='0';$$(id,'e').value=v.duration.toFixed(2)});
-$$(id,'ms').onclick=()=>{if(p)$$(id,'s').value=p.currentTime.toFixed(2)};$$(id,'me').onclick=()=>{if(p)$$(id,'e').value=p.currentTime.toFixed(2)};
-$$(id,'go').onclick=()=>vrun(id,f,{start:+$$(id,'s').value||0,end:+$$(id,'e').value||p.duration,bps:5e6},'_trimmed')}
+{const id='av-vtrim';let f;
+mk(id,`${VP(id)}<div class="trim-times"><label for="${id}-s">Start time <span>(seconds)</span><input type="number" id="${id}-s" min="0" step="0.01" value="0" disabled></label><label for="${id}-e">End time <span>(seconds)</span><input type="number" id="${id}-e" min="0" step="0.01" value="0" disabled></label></div><div class="trim-timeline"><div class="trim-track" aria-hidden="true"><span></span></div><input class="trim-range-input trim-start-range" id="${id}-sr" type="range" min="0" max="1" step="0.01" value="0" aria-label="Clip start time" disabled><input class="trim-range-input trim-end-range" id="${id}-er" type="range" min="0" max="1" step="0.01" value="1" aria-label="Clip end time" disabled><span class="trim-playhead" aria-hidden="true"></span></div><div class="trim-timeline-labels"><span>0:00</span><span id="${id}-duration">0:00</span></div><p class="hint">Drag either handle to choose the clip range, or enter exact times above. The clip is re-recorded in real time, so a 1-minute clip takes about a minute. Output is usually WebM.</p>${DLB(id,'Trim &amp; download')}`,{cat:'av',accept:VID});
+const startField=$$(id,'s'),endField=$$(id,'e'),startRange=$$(id,'sr'),endRange=$$(id,'er'),timeline=$('#'+id+' .trim-timeline');
+let start=0,end=0,duration=0;
+const renderRange=(activeField)=>{
+  if(activeField!==startField)startField.value=start.toFixed(2);
+  if(activeField!==endField)endField.value=end.toFixed(2);
+  startRange.value=String(start);endRange.value=String(end);
+  timeline.style.setProperty('--range-start',(start/duration*100)+'%');
+  timeline.style.setProperty('--range-end',(end/duration*100)+'%');
+};
+const setRange=(which,value,activeField)=>{
+  if(!Number.isFinite(value)||!duration)return;
+  const gap=Math.min(.05,duration);
+  if(which==='start')start=clamp(value,0,Math.max(0,end-gap));
+  else end=clamp(value,Math.min(duration,start+gap),duration);
+  renderRange(activeField);
+};
+vone(id,(x,v)=>{
+  f=x;duration=v.duration;start=0;end=duration;
+  for(const input of [startField,endField,startRange,endRange]){input.disabled=false;input.max=String(duration)}
+  $$(id,'duration').textContent=dur(duration);
+  renderRange();
+  v.ontimeupdate=()=>timeline.style.setProperty('--playhead',(v.currentTime/duration*100)+'%');
+});
+startRange.oninput=()=>setRange('start',Number(startRange.value));
+endRange.oninput=()=>setRange('end',Number(endRange.value));
+startField.oninput=()=>{if(startField.value!==''&&startField.validity.valid)setRange('start',Number(startField.value),startField)};
+endField.oninput=()=>{if(endField.value!==''&&endField.validity.valid)setRange('end',Number(endField.value),endField)};
+startField.onchange=()=>{if(startField.value===''||!startField.validity.valid)renderRange();else setRange('start',Number(startField.value))};
+endField.onchange=()=>{if(endField.value===''||!endField.validity.valid)renderRange();else setRange('end',Number(endField.value))};
+$$(id,'go').onclick=()=>vrun(id,f,{start,end,bps:5e6},'_trimmed')}
 
 // 9. Compress & resize video
 {const id='av-vcomp';let f,p;
