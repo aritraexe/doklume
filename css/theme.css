@@ -43,7 +43,7 @@
   --surface-shadow:0 18px 50px -34px rgba(0,0,0,.68);
   --accent-line:rgba(21,199,212,.28);
 }
-:root[data-theme="dark"] .aurora i:nth-child(2){background:#000}
+:root[data-theme="dark"] .aurora i:nth-child(2),:root[data-theme="dark"] .aurora i:nth-child(3){background:#000}
 :root[data-theme="light"]{
   --page-bg:
     radial-gradient(ellipse 68rem 38rem at 12% 4%,rgba(21,199,212,.16),transparent 68%),
